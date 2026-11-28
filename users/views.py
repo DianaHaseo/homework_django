@@ -15,6 +15,11 @@ class UserRegistrationView(CreateView):
     template_name = "users/registration.html"
     success_url = reverse_lazy("home")
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["files"] = self.request.FILES
+        return kwargs
+
     def form_valid(self, form):
         response = super().form_valid(form)
 

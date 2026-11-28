@@ -12,6 +12,9 @@ class UserRegistrationForm(UserCreationForm):
         model = User
         fields = (
             "email",
+            "avatar",
+            "phone",
+            "country",
             "password1",
             "password2",
         )
@@ -19,9 +22,11 @@ class UserRegistrationForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Настройка внешнего вида полей
         for field_name, field in self.fields.items():
             field.widget.attrs["class"] = "form-control"
+            field.error_messages["required"] = (
+                "Это поле обязательно для заполнения."
+            )
 
         # Электронная почта
         self.fields["email"].label = "Электронная почта"
@@ -29,9 +34,30 @@ class UserRegistrationForm(UserCreationForm):
             "Введите электронную почту"
         )
 
+        # Аватар
+        self.fields["avatar"].label = "Аватар"
+        self.fields["avatar"].required = False
+        self.fields["avatar"].widget.attrs["accept"] = "image/*"
+
+        # Телефон
+        self.fields["phone"].label = "Номер телефона"
+        self.fields["phone"].required = False
+        self.fields["phone"].widget.attrs["placeholder"] = (
+            "Введите номер телефона"
+        )
+
+        # Страна
+        self.fields["country"].label = "Страна"
+        self.fields["country"].required = False
+        self.fields["country"].widget.attrs["placeholder"] = (
+            "Введите страну"
+        )
+
         # Пароль
         self.fields["password1"].label = "Пароль"
-        self.fields["password1"].widget.attrs["placeholder"] = "Пароль"
+        self.fields["password1"].widget.attrs["placeholder"] = (
+            "Введите пароль"
+        )
 
         # Подтверждение пароля
         self.fields["password2"].label = "Подтверждение пароля"
@@ -60,13 +86,20 @@ class UserLoginForm(AuthenticationForm):
 
         for field_name, field in self.fields.items():
             field.widget.attrs["class"] = "form-control"
+            field.error_messages["required"] = (
+                "Это поле обязательно для заполнения."
+            )
 
+        # Электронная почта
         if "username" in self.fields:
             self.fields["username"].label = "Электронная почта"
             self.fields["username"].widget.attrs["placeholder"] = (
                 "Введите электронную почту"
             )
 
+        # Пароль
         if "password" in self.fields:
             self.fields["password"].label = "Пароль"
-            self.fields["password"].widget.attrs["placeholder"] = "Пароль"
+            self.fields["password"].widget.attrs["placeholder"] = (
+                "Введите пароль"
+            )
