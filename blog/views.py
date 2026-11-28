@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -40,7 +41,7 @@ class BlogPostDetailView(DetailView):
         return post
 
 
-class BlogPostCreateView(CreateView):
+class BlogPostCreateView(LoginRequiredMixin, CreateView):
     model = BlogPost
     form_class = BlogPostForm
     template_name = "blog/blogpost_form.html"
@@ -52,7 +53,7 @@ class BlogPostCreateView(CreateView):
         )
 
 
-class BlogPostUpdateView(UpdateView):
+class BlogPostUpdateView(LoginRequiredMixin, UpdateView):
     model = BlogPost
     form_class = BlogPostForm
     template_name = "blog/blogpost_form.html"
@@ -64,7 +65,7 @@ class BlogPostUpdateView(UpdateView):
         )
 
 
-class BlogPostDeleteView(DeleteView):
+class BlogPostDeleteView(LoginRequiredMixin, DeleteView):
     model = BlogPost
     template_name = "blog/blogpost_confirm_delete.html"
     context_object_name = "post"
