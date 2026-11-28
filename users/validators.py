@@ -7,21 +7,50 @@ from django.contrib.auth.password_validation import (
 
 
 class RussianUserAttributeSimilarityValidator(UserAttributeSimilarityValidator):
-    error_message = (
-        "Пароль слишком похож на другую вашу личную информацию."
-    )
+
+    def get_help_text(self):
+        return (
+            "Пароль не должен быть слишком похож на вашу "
+            "личную информацию."
+        )
+
+    def get_error_message(self):
+        return "Пароль слишком похож на вашу личную информацию."
 
 
 class RussianMinimumLengthValidator(MinimumLengthValidator):
-    error_message = "Пароль должен содержать не менее 8 символов."
+
+    def get_help_text(self):
+        return (
+            f"Пароль должен содержать не менее "
+            f"{self.min_length} символов."
+        )
+
+    def get_error_message(self):
+        return (
+            f"Пароль слишком короткий. Минимальная длина — "
+            f"{self.min_length} символов."
+        )
 
 
 class RussianCommonPasswordValidator(CommonPasswordValidator):
-    error_message = (
-        "Этот пароль слишком распространённый. "
-        "Придумайте более надёжный пароль."
-    )
+
+    def get_help_text(self):
+        return (
+            "Пароль не должен быть слишком распространённым."
+        )
+
+    def get_error_message(self):
+        return (
+            "Этот пароль слишком распространённый. "
+            "Придумайте более надёжный пароль."
+        )
 
 
 class RussianNumericPasswordValidator(NumericPasswordValidator):
-    error_message = "Пароль не может состоять только из цифр."
+
+    def get_help_text(self):
+        return "Пароль не должен состоять только из цифр."
+
+    def get_error_message(self):
+        return "Пароль не может состоять только из цифр."
