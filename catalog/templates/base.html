@@ -47,11 +47,14 @@
                             Контакты
                         </a>
                     </li>
-                    <li>
-                        <a href="{% url 'product_create' %}">
-                            Добавить товар
-                        </a>
-                    </li>
+
+                    {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'product_create' %}">
+                                Добавить товар
+                            </a>
+                        </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
