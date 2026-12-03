@@ -31,25 +31,62 @@
 
                 <p class="card-text">
                     <strong>Статус публикации:</strong>
+
                     {% if product.is_published %}
-                        Опубликован
+                        <span class="text-success">Опубликован</span>
                     {% else %}
-                        Не опубликован
+                        <span class="text-warning">Не опубликован</span>
                     {% endif %}
+                </p>
+
+                <p class="card-text">
+                    <strong>Владелец:</strong>
+                    {{ product.owner.email }}
                 </p>
             </div>
         </div>
 
         <div class="mb-4">
-            <a href="{% url 'product_update' product.pk %}" class="btn btn-warning">
-                Редактировать
-            </a>
+            {% if product.owner == user or perms.catalog.can_unpublish_product %}
+                <a
+                    href="{% url 'product_update' product.pk %}"
+                    class="btn btn-warning"
+                >
+                    Редактировать
+                </a>
+            {% endif %}
 
-            <a href="{% url 'product_delete' product.pk %}" class="btn btn-danger">
-                Удалить
-            </a>
+            {% if product.owner == user %}
+                <a
+                    href="{% url 'product_delete' product.pk %}"
+                    class="btn btn-danger"
+                >
+                    Удалить
+                </a>
+            {% elif perms.catalog.can_unpublish_product and perms.catalog.delete_product %}
+                <a
+                    href="{% url 'product_delete' product.pk %}"
+                    class="btn btn-danger"
+                >
+                    Удалить
+                </a>
+            {% endif %}
 
-            <a href="{% url 'home' %}" class="btn btn-secondary">
+            {% if perms.catalog.can_unpublish_product and product.is_published %}
+                <form
+                    method="post"
+                    action="{% url 'product_unpublish' product.pk %}"
+                    class="d-inline"
+                >
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-secondary">
+                        Отменить публикацию
+                    </button>
+                </form>
+            {% endif %}
+
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
                 Назад к списку
             </a>
         </div>
