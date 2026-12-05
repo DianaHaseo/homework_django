@@ -3,6 +3,7 @@ from django.core.files.uploadedfile import UploadedFile
 
 from catalog.models import Product
 
+
 FORBIDDEN_WORDS = (
     "казино",
     "криптовалюта",
@@ -16,6 +17,7 @@ FORBIDDEN_WORDS = (
 )
 
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
 ALLOWED_IMAGE_TYPES = (
     "image/jpeg",
     "image/png",
@@ -23,9 +25,16 @@ ALLOWED_IMAGE_TYPES = (
 
 
 class ProductForm(forms.ModelForm):
+
     class Meta:
         model = Product
-        fields = "__all__"
+        fields = (
+            "name",
+            "description",
+            "image",
+            "category",
+            "price",
+        )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
