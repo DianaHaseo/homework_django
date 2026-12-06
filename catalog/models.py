@@ -59,6 +59,8 @@ class Product(models.Model):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         verbose_name="Владелец",
     )
 
