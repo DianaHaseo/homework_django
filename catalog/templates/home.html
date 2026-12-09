@@ -12,6 +12,27 @@
             {% endif %}
         </div>
 
+        <section class="mb-4">
+            <h2 class="h4 mb-3">Категории</h2>
+
+            {% if categories %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for category in categories %}
+                        <a
+                            href="{% url 'category_products' category.pk %}"
+                            class="btn btn-outline-primary"
+                        >
+                            {{ category.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">
+                    Категории пока не добавлены.
+                </p>
+            {% endif %}
+        </section>
+
         {% if products %}
             <div class="row">
                 {% for product in products %}
@@ -39,6 +60,12 @@
                                     {{ product.price }} руб.
                                 </p>
 
+                                {% if not product.is_published %}
+                                    <p class="text-warning">
+                                        Не опубликован
+                                    </p>
+                                {% endif %}
+
                                 {% if user.is_authenticated %}
                                     <a
                                         href="{% url 'product_detail' product.pk %}"
@@ -46,6 +73,31 @@
                                     >
                                         Подробнее
                                     </a>
+
+                                    {% if product.owner == user or perms.catalog.can_unpublish_product %}
+                                        <a
+                                            href="{% url 'product_update' product.pk %}"
+                                            class="btn btn-warning mt-2"
+                                        >
+                                            Редактировать
+                                        </a>
+                                    {% endif %}
+
+                                    {% if product.owner == user %}
+                                        <a
+                                            href="{% url 'product_delete' product.pk %}"
+                                            class="btn btn-danger mt-2"
+                                        >
+                                            Удалить
+                                        </a>
+                                    {% elif perms.catalog.can_unpublish_product and perms.catalog.delete_product %}
+                                        <a
+                                            href="{% url 'product_delete' product.pk %}"
+                                            class="btn btn-danger mt-2"
+                                        >
+                                            Удалить
+                                        </a>
+                                    {% endif %}
                                 {% endif %}
                             </div>
                         </div>
@@ -58,7 +110,10 @@
                     <ul class="pagination justify-content-center">
                         {% if page_obj.has_previous %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                <a
+                                    class="page-link"
+                                    href="?page={{ page_obj.previous_page_number }}"
+                                >
                                     Назад
                                 </a>
                             </li>
@@ -72,7 +127,10 @@
 
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                <a
+                                    class="page-link"
+                                    href="?page={{ page_obj.next_page_number }}"
+                                >
                                     Далее
                                 </a>
                             </li>

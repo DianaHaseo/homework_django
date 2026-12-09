@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -51,6 +52,17 @@ class Product(models.Model):
         auto_now=True,
         verbose_name="Дата последнего изменения",
     )
+    is_published = models.BooleanField(
+        default=False,
+        verbose_name="Опубликован",
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        verbose_name="Владелец",
+    )
 
     def __str__(self):
         return self.name
@@ -58,6 +70,13 @@ class Product(models.Model):
     class Meta:
         verbose_name = "Продукт"
         verbose_name_plural = "Продукты"
+        permissions = [
+            (
+                "can_unpublish_product",
+                "Может отменять публикацию продукта",
+            ),
+        ]
+
 
 class Contact(models.Model):
     country = models.CharField(
