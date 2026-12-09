@@ -1,6 +1,7 @@
 from django.urls import path
 
 from catalog.views import (
+    CategoryProductsView,
     ContactView,
     ProductCreateView,
     ProductDeleteView,
@@ -16,6 +17,11 @@ urlpatterns = [
         "",
         ProductListView.as_view(),
         name="home",
+    ),
+    path(
+        "categories/<int:category_id>/",
+        CategoryProductsView.as_view(),
+        name="category_products",
     ),
     path(
         "products/create/",

@@ -1,10 +1,12 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
 from catalog.forms import ProductForm
 from catalog.models import Category, Contact, Product
+from catalog.services import get_products_by_category
 
 
 User = get_user_model()
@@ -454,3 +456,171 @@ class ContactViewTest(TestCase):
             "Заполните все поля формы.",
         )
 
+
+class ProductCategoryCacheTest(TestCase):
+    """Тестирование кеширования товаров по категориям."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="cache_owner@example.com",
+            password="StrongPass!2026",
+        )
+
+        self.category = Category.objects.create(
+            name="Программы",
+        )
+
+        self.other_category = Category.objects.create(
+            name="Боты",
+        )
+
+        self.product = Product.objects.create(
+            name="Тестовый продукт",
+            description="Описание продукта",
+            category=self.category,
+            price="1000.00",
+            owner=self.user,
+            is_published=True,
+        )
+
+        self.category_cache_key = (
+            f"category_{self.category.pk}"
+        )
+        self.other_category_cache_key = (
+            f"category_{self.other_category.pk}"
+        )
+
+        cache.delete(self.category_cache_key)
+        cache.delete(self.other_category_cache_key)
+
+    def tearDown(self):
+        cache.delete(self.category_cache_key)
+        cache.delete(self.other_category_cache_key)
+
+    def test_products_are_cached_by_category(self):
+        products = get_products_by_category(
+            self.category.pk
+        )
+
+        self.assertEqual(
+            [product.pk for product in products],
+            [self.product.pk],
+        )
+
+        self.assertEqual(
+            cache.get(self.category_cache_key),
+            products,
+        )
+
+    def test_cached_products_are_reused(self):
+        get_products_by_category(self.category.pk)
+
+        with self.assertNumQueries(0):
+            products = get_products_by_category(
+                self.category.pk
+            )
+
+        self.assertEqual(
+            [product.pk for product in products],
+            [self.product.pk],
+        )
+
+    def test_cache_is_invalidated_after_product_creation(self):
+        get_products_by_category(self.category.pk)
+
+        self.assertIsNotNone(
+            cache.get(self.category_cache_key)
+        )
+
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("product_create"),
+            {
+                "name": "Новый продукт",
+                "description": "Описание нового продукта",
+                "category": self.category.pk,
+                "price": "2000.00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertIsNone(
+            cache.get(self.category_cache_key)
+        )
+
+    def test_cache_is_invalidated_after_product_update(self):
+        get_products_by_category(self.category.pk)
+        get_products_by_category(self.other_category.pk)
+
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse(
+                "product_update",
+                kwargs={"pk": self.product.pk},
+            ),
+            {
+                "name": "Изменённый продукт",
+                "description": "Новое описание",
+                "category": self.other_category.pk,
+                "price": "1500.00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertIsNone(
+            cache.get(self.category_cache_key)
+        )
+        self.assertIsNone(
+            cache.get(self.other_category_cache_key)
+        )
+
+    def test_cache_is_invalidated_after_product_deletion(self):
+        get_products_by_category(self.category.pk)
+
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse(
+                "product_delete",
+                kwargs={"pk": self.product.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertIsNone(
+            cache.get(self.category_cache_key)
+        )
+
+    def test_cache_is_invalidated_after_unpublishing(self):
+        get_products_by_category(self.category.pk)
+
+        permission = Permission.objects.get(
+            content_type__app_label="catalog",
+            codename="can_unpublish_product",
+        )
+
+        moderator = User.objects.create_user(
+            email="cache_moderator@example.com",
+            password="StrongPass!2026",
+        )
+        moderator.user_permissions.add(permission)
+
+        self.client.force_login(moderator)
+
+        response = self.client.post(
+            reverse(
+                "product_unpublish",
+                kwargs={"pk": self.product.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertIsNone(
+            cache.get(self.category_cache_key)
+        )
